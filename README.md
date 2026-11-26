@@ -32,9 +32,11 @@ cd ~/serpuga_ws/src
 git clone https://github.com/JaimeBravoAlgaba/serpuga-control.git
 cd ~/serpuga_ws
 rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install
+colcon build
 source install/setup.bash
 ```
+
+For Humble, use the regular build above if a newer setuptools rejects the legacy editable install option. If retrying after a failed symlink build, remove the generated build/install/log directories first. Prefer the Ubuntu system Python toolchain.
 
 If serial access is denied: `sudo usermod -aG dialout "$USER"`, then log out
 and back in. Locate the device using `ls -l /dev/serial/by-id/` or
