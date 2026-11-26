@@ -50,7 +50,8 @@ After configuring and verifying the controller's hardware timeout:
 ros2 launch serpuga_control sabertooth.launch.py port:=/dev/ttyACM0
 ```
 
-By default M1 is disarmed and limited to 20% of full-scale output.
+M1 starts disarmed. The supplied YAML allows full-scale output (1.0);
+reduce max_output for initial tests if necessary.
 M2 is sent zero at startup and is not otherwise commanded.
 In a second terminal (source ROS and workspace first):
 
@@ -78,13 +79,45 @@ ros2 service call /serpuga/sabertooth/enable std_srvs/srv/SetBool "{data: false}
 
 Parameters in config/sabertooth.yaml; all are startup-only. The launch argument
 port overrides the YAML value. Node defaults to 20 Hz,
-monotonic 0.3 s watchdog, 10 s initial arm window and max_output=0.2.
+monotonic 0.3 s watchdog, 10 s initial arm window and max_output=1.0 in the supplied YAML.
 On invalid command or timeout the node disarms. Serial faults latch until
 process restart, which starts disarmed. Shutdown sends zero best effort;
 USB write success does not confirm motor action. A physical stop and verified
 controller watchdog are essential, especially on host/USB failure.
 Do not use DEScribe simultaneously with the node. This is a bench-test driver,
 not a safety-rated controller.
+
+## PS4 teleoperation
+
+Connect a DualShock 4 over USB or Bluetooth. Install ROS joy through rosdep
+(or sudo apt install ros-humble-joy). Enumerate controllers:
+
+```bash
+ros2 run joy joy_enumerate_devices
+ros2 launch serpuga_control serpuga.launch.py port:=/dev/ttyACM0
+```
+
+L2 + Cross toggles the existing enable service (one request per press).
+Left stick Y commands M1, full travel maps to +/-1.0 with a 5% deadzone.
+No neutral-stick requirement: arming with a displaced stick can immediately
+move the motor. Release the combination once after startup or reconnection.
+Use the physical stop and verify controller watchdog and current limits.
+Do not run another motor command publisher concurrently.
+
+The teleop only streams commands after its enable request succeeds and the
+driver reports armed. Stale Joy or armed messages stop the stream, request
+disarm, and require a new combination. Abrupt process loss relies on the
+existing driver watchdog. Verify disconnect behavior on the actual controller
+(autorepeat cannot detect a device that reports stale input as fresh).
+The SDL game controller mapping uses axes[1] for left Y, axes[4] for L2
+(default negative pressed), buttons[0] for Cross. Check with ros2 topic echo /joy
+before moving, and adjust config/teleop_ps4.yaml if necessary.
+
+Run separately using sabertooth.launch.py and teleop_ps4.launch.py, or use
+serpuga.launch.py joystick:=false or sabertooth:=false.
+Select a controller with device_id:=0; a custom YAML can be supplied via
+teleop_config:=/path/to/teleop.yaml and sabertooth_config:=/path/to/sabertooth.yaml
+on the combined launch. For standalone teleop use config:=/path/to/teleop.yaml.
 
 ## Tests
 

@@ -1,0 +1,13 @@
+/serpuga/teleop:
+  ros__parameters:
+    motor1_axis: 1
+    enable_trigger_axis: 4
+    enable_button: 0
+    trigger_threshold: 0.8
+    trigger_sign: -1.0
+    deadzone: 0.05
+    invert_motor1: false
+    max_output: 1.0
+    publish_rate_hz: 20.0
+    joystick_timeout_s: 0.2
+    armed_timeout_s: 0.3
