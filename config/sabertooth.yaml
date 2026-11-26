@@ -5,4 +5,4 @@
     update_rate_hz: 20.0
     command_timeout_s: 0.3
     arm_timeout_s: 10.0
-    max_output: 0.2
+    max_output: 1.0
