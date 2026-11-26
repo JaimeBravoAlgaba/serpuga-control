@@ -38,7 +38,6 @@ class SabertoothNode(Node):
         timeout = param('command_timeout_s', 0.3)
         arm_timeout = param('arm_timeout_s', 10.0)
         max_output = param('max_output', 0.2)
-        self.watchdog_confirmed = param('hardware_timeout_confirmed', False)
         if not math.isfinite(rate) or not 5 <= rate <= 100:
             raise ValueError('update_rate_hz must be between 5 and 100')
         if timeout < 2.0 / rate:
@@ -57,8 +56,7 @@ class SabertoothNode(Node):
         self.steady_clock = Clock(clock_type=ClockType.STEADY_TIME)
         self.timer = self.create_timer(1.0 / rate, self.tick, clock=self.steady_clock)
         self.get_logger().info(f'Opened {port}; M1 disarmed. Limit: {max_output:.0%}')
-        if not self.watchdog_confirmed:
-            self.get_logger().warn('Set and test the DEScribe serial timeout before enabling.')
+        self.get_logger().warn('Ensure the DEScribe serial timeout is configured and tested before enabling.')
 
     def send(self, value):
         if self.fault:
@@ -88,9 +86,9 @@ class SabertoothNode(Node):
             response.success = self.send(0)
             response.message = ('Disarmed; zero sent' if response.success
                                 else 'Disarmed locally; hardware stop not confirmed')
-        elif self.fault or not self.watchdog_confirmed:
+        elif self.fault:
             response.success = False
-            response.message = 'Serial fault or hardware timeout not confirmed'
+            response.message = 'Serial fault; restart required'
         else:
             self.guard.disarm()
             response.success = self.send(0)

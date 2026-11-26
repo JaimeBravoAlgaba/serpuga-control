@@ -6,4 +6,3 @@
     command_timeout_s: 0.3
     arm_timeout_s: 10.0
     max_output: 0.2
-    hardware_timeout_confirmed: false

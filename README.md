@@ -17,7 +17,7 @@ The command is a normalized open-loop output, not measured speed, current or tor
   limit and ramping suitable for the motor, BMS and mechanics.
   Verify hardware timeout by a controlled communication-loss test with the
   motor unloaded and a physical stop available. The ROS node cannot read or
-  verify the saved timeout; confirmation parameter is an operator assertion.
+  verify the saved timeout; configuring and testing it remains the operator's responsibility.
 - No other application should access the serial port. Verify battery/BMS can
   accept regenerative current. First tests with mechanism secured/unloaded.
 - Manual: https://www.dimensionengineering.com/datasheets/Sabertooth2x32.pdf
@@ -47,7 +47,7 @@ and back in. Locate the device using `ls -l /dev/serial/by-id/` or
 After configuring and verifying the controller's hardware timeout:
 
 ```bash
-ros2 launch serpuga_control sabertooth.launch.py port:=/dev/ttyACM0 hardware_timeout_confirmed:=true
+ros2 launch serpuga_control sabertooth.launch.py port:=/dev/ttyACM0
 ```
 
 By default M1 is disarmed and limited to 20% of full-scale output.
@@ -76,8 +76,8 @@ ros2 service call /serpuga/sabertooth/enable std_srvs/srv/SetBool "{data: false}
 | /serpuga/sabertooth/armed | std_msgs/Bool | Software armed state |
 | /serpuga/sabertooth/sent_motor1 | std_msgs/Float32 | Last successfully written normalized command (not feedback) |
 
-Parameters in config/sabertooth.yaml; all are startup-only. Launch arguments
-port and hardware_timeout_confirmed override YAML values. Node defaults to 20 Hz,
+Parameters in config/sabertooth.yaml; all are startup-only. The launch argument
+port overrides the YAML value. Node defaults to 20 Hz,
 monotonic 0.3 s watchdog, 10 s initial arm window and max_output=0.2.
 On invalid command or timeout the node disarms. Serial faults latch until
 process restart, which starts disarmed. Shutdown sends zero best effort;
